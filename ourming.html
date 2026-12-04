@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>💕 우리밍의 리액션 💕</title>
+<!-- 폰트 변경: 구글 폰트 link의 이름과 아래 --font 값만 같이 바꾸면 됩니다 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* ===== 여기만 바꾸면 폰트/모양 변경 ===== */
+    --font: 'Jua';
+    --size: 36px;            /* 글자 크기 */
+    --line-gap: 13px;        /* 줄 간격 */
+    --color: #ff5c9a;        /* 글자색 (하트·번호·제목 공통) */
+    --shadow: #d93f7c;       /* 글자 아래 그림자 색 */
+    --width: 520px;          /* 목록 폭 */
+    --icon-w: 1em;         /* 하트 칸 너비 */
+    --num-w: 2.2em;          /* 번호 칸 너비 (제목 시작 위치가 여기서 정렬됨) */
+  }
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  #viewport {
+    width: var(--width); height: 100vh; margin: 0 auto; overflow: hidden; position: relative;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 6%, #000 94%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0, #000 6%, #000 94%, transparent 100%);
+  }
+  #track { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+  .item {
+    font-family: var(--font); font-size: var(--size); font-weight: 400;
+    padding: calc(var(--line-gap) / 2) 10px;
+    white-space: nowrap; color: var(--color);
+    text-shadow: 0 2px 0 var(--shadow), 0 3px 3px rgba(0,0,0,.18);
+    display: flex; align-items: center;
+  }
+  .item .icon { width: var(--icon-w); flex: none; text-align: center; margin-right: .15em; }
+  .item .heart { display: inline-block; animation: beat 1.2s ease-in-out infinite; }
+  /* 주사위 이모지를 핑크톤으로 */
+  .item .dice-emoji { display: inline-block; filter: sepia(1) saturate(5) hue-rotate(305deg) brightness(1.05); text-shadow: none; }
+  .item .num { width: var(--num-w); flex: none; }
+  @keyframes beat { 0%,100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+</style>
+</head>
+<body>
+<div id="viewport"><div id="track"></div></div>
+
+<script>
+// ===== 설정 =====
+const SPEED = 35; // 스크롤 속도 (px/초). 숫자가 클수록 빠름
+
+// ===== 목록: 한 줄에 하나씩. 형식 "기호 번호-제목" =====
+const SONGS = `
+🎲 115-랜덤시그
+♥ 55-간바떼
+♥ 95-앙탈
+♥ 97-호시탐탐
+♥ 99-키세스
+♥ 100-휘슬
+♥ 101-모찌송
+♥ 102-귀여워서 미안해
+♥ 104-라라라
+♥ 105-이라이라
+♥ 106-L을 가져가
+♥ 107-캐치캐치
+♥ 110-고민중독
+♥ 111-다라이춤
+♥ 112-자기야 화풀어
+♥ 119-꼬마선장
+♥ 120-호텔파티
+♥ 123-외모체크
+♥ 125-짠쿵쾅
+♥ 143-트월덕
+♥ 146-펌업더볼륨
+♥ 151-스트로베리 러쉬
+♥ 161-아이스크림
+♥ 162-마티니
+♥ 175-우유
+♥ 180-푱푱
+♥ 185-파라파라
+♥ 199-러브
+♥ 210-스윙
+♥ 255-오빠 바이러스
+♥ 262-간바레
+♥ 282-러브쉐이크
+♥ 302-피리
+♥ 305-엣모스피어
+♥ 333-오빠하앙
+♥ 350-아구몬
+♥ 355-퇴사할게여
+♥ 357-바우치
+♥ 360-부티바운스
+♥ 369-계엄령
+♥ 400-호미들
+
+`.trim().split('\n').map(s => s.trim()).filter(Boolean);
+
+const track = document.getElementById('track');
+const viewport = document.getElementById('viewport');
+
+function esc(s){ return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function makeItem(line) {
+  const m = line.match(/^(\S+)\s+(\d+)-(.*)$/);
+  const div = document.createElement('div');
+  div.className = 'item';
+  if (m) {
+    const sym = m[1] === '🎲' ? `<span class="dice-emoji">🎲</span>` : `<span class="heart">${esc(m[1])}</span>`;
+    div.innerHTML = `<span class="icon">${sym}</span><span class="num">${m[2]}</span><span class="title">${esc(m[3])}</span>`;
+  } else {
+    div.innerHTML = `<span class="title">${esc(line)}</span>`;
+  }
+  return div;
+}
+
+function buildGroup() {
+  const g = document.createElement('div');
+  SONGS.forEach(l => g.appendChild(makeItem(l)));
+  return g;
+}
+
+function start() {
+  track.innerHTML = '';
+  const unit = buildGroup();
+  track.appendChild(unit);
+  const h = unit.offsetHeight;
+  const group = document.createElement('div');
+  const repeat = Math.max(1, Math.ceil(viewport.clientHeight / h));
+  for (let i = 0; i < repeat; i++) group.appendChild(buildGroup());
+  track.innerHTML = '';
+  track.appendChild(group);
+  track.appendChild(group.cloneNode(true));
+  const groupH = group.offsetHeight;
+
+  let y = 0, last = performance.now();
+  function tick(now) {
+    const dt = (now - last) / 1000; last = now;
+    y += SPEED * dt;
+    if (y >= groupH) y -= groupH; // 끊김 없이 처음으로
+    track.style.transform = `translateY(${-y}px)`;
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+document.fonts.ready.then(start);
+</script>
+</body>
+</html>
