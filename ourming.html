@@ -2,63 +2,95 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>💕 우리밍의 리액션 💕</title>
-<!-- 폰트 변경: 구글 폰트 link의 이름과 아래 --font 값만 같이 바꾸면 됩니다 -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<title>리액션 리스트</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23ff6699' stroke='%23d93f7c' stroke-width='3' stroke-linejoin='round' d='M32 59C13 46 3 35 3 22C3 12 10 5 19 5c6 0 10 3 13 8c3-5 7-8 13-8c9 0 16 7 16 17c0 13-10 24-29 37z'/%3E%3Cg fill='%23fff'%3E%3Cellipse cx='25' cy='38' rx='8' ry='6'/%3E%3Cpath d='M29 38V17l17 5v8l-12-3.500V38z'/%3E%3C/g%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
   :root {
-    /* ===== 여기만 바꾸면 폰트/모양 변경 ===== */
     --font: 'Jua', 'Malgun Gothic', sans-serif;
-    --size: 40px;            /* 글자 크기 */
-    --line-gap: 13px;        /* 줄 간격 */
-    --color: #ff6699;        /* 글자색 (하트·번호·제목 공통) */
-    --shadow: #d93f7c;       /* 글자 아래 그림자 색 */
-    --width: 520px;          /* 목록 폭 */
-    --stroke-color: #ffffff; /* 글자 테두리 색 */
-    --stroke-width: 4px;     /* 테두리 두께 (바깥쪽으로 절반만큼 보임) */
-    --icon-w: 1.5em;         /* 하트 칸 너비 */
-    --num-w: 2.2em;          /* 번호 칸 너비 (제목 시작 위치가 여기서 정렬됨) */
-    --spacing: 0.05em;       /* 자간. 좁게 하려면 -0.03em */
-    --title-scale: 1.1;      /* 글자 가로 폭 (1=기본, 1.1=10% 넓게, 0.9=10% 좁게) */
+    --size: 40px; --line-gap: 13px; --color: #ff6699; --emoji: #ff6699; --width: 520px;
+    --stroke-color: #ffffff; --stroke-width: 4px; --icon-w: 1.5em; --num-w: 2.2em;
+    --spacing: .05em; --title-scale: 1.1; --emoji-filter: none; --bold: 0px; --bg: #3b3540; --bg-alpha: 0%;
   }
   html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { display: flex; }
+
+  /* 왼쪽: 결과 */
+  #stage { flex: 1; min-width: 0; height: 100vh; 
+    --tint: color-mix(in srgb, var(--bg) calc(100% - var(--bg-alpha)), transparent);
+    background: linear-gradient(var(--tint), var(--tint)), repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0 / 24px 24px; }
   #viewport {
-    width: var(--width); height: 100vh; margin: 0 auto; overflow: hidden; position: relative;
+    width: var(--width); max-width: 100%; height: 100%; margin: 0 auto; overflow: hidden; position: relative;
     -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 6%, #000 94%, transparent 100%);
             mask-image: linear-gradient(to bottom, transparent 0, #000 6%, #000 94%, transparent 100%);
   }
   #track { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
   .item {
-    font-family: var(--font); font-size: var(--size); font-weight: 400;
-    padding: calc(var(--line-gap) / 2) 10px;
-    white-space: nowrap; color: var(--color);
-    text-shadow: none;
-    /* text-shadow: 0 2px 0 var(--shadow), 0 3px 3px rgba(0,0,0,.18); */
-    -webkit-text-stroke: var(--stroke-width) var(--stroke-color);
-    paint-order: stroke fill; /* 테두리를 바깥쪽에만 그려 글자가 얇아지지 않게 */
-    letter-spacing: var(--spacing);
+    font-family: var(--font); font-size: var(--size); padding: calc(var(--line-gap) / 2) 10px;
+    white-space: nowrap; color: var(--color); letter-spacing: var(--spacing);
     display: flex; align-items: center;
   }
+  .item [data-t] { position: relative; isolation: isolate; -webkit-text-stroke: var(--bold) currentColor; paint-order: stroke fill; }
+  .item [data-t]::before {
+    content: attr(data-t); position: absolute; left: 0; top: 0; z-index: -1; color: var(--stroke-color);
+    -webkit-text-stroke: calc(var(--bold) + var(--stroke-width)) var(--stroke-color); paint-order: stroke fill;
+  }
   .item .icon { width: var(--icon-w); flex: none; text-align: center; margin-right: .15em; }
-  .item .heart { display: inline-block; animation: beat 1.2s ease-in-out infinite; }
-  /* 주사위 이모지를 핑크톤으로 */
-  .item .dice-emoji { display: inline-block; filter: sepia(1) saturate(5) hue-rotate(305deg) brightness(1.05); text-shadow: none; }
+  .item .heart[data-t] { display: inline-block; color: var(--emoji); animation: beat 1.2s ease-in-out infinite; }
+  .item .dice-emoji { display: inline-block; filter: var(--emoji-filter); }
   .item .num { width: var(--num-w); flex: none; }
-  .item .title { display: inline-block; transform: scaleX(var(--title-scale)); transform-origin: left center; }
+  .item .title[data-t] { display: inline-block; transform: scaleX(var(--title-scale)); transform-origin: left center; }
   @keyframes beat { 0%,100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+
+  /* 오른쪽: 세팅 */
+  #panel {
+    width: 390px; flex: none; height: 100vh; overflow-y: auto; box-sizing: border-box; padding: 16px;
+    background: #fff5f8; color: #47222f; font: 14px 'Malgun Gothic', sans-serif;
+  }
+  h2 { font-size: 16px; margin: 4px 0 10px; }
+  h3 { font-size: 13px; margin: 14px 0 7px; padding-bottom: 3px; color: #d93f7c; border-bottom: 1px solid #f0c9d6; }
+  .row { display: grid; grid-template-columns: 92px 1fr 1fr; gap: 6px; align-items: center; margin-bottom: 7px; }
+  input, select, textarea, button { font: inherit; color: inherit; background: #fff; border: 1px solid #e8b4c6; border-radius: 6px; padding: 5px 7px; box-sizing: border-box; min-width: 0; }
+  .swatch { height: 31px; cursor: pointer; }
+  .pop { grid-column: 1 / -1; display: none; background: #fff; border: 1px solid #e8b4c6; border-radius: 8px; padding: 8px; }
+  .pop.open { display: block; }
+  .chips { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; margin-bottom: 8px; }
+  .chips button { height: 28px; cursor: pointer; }
+  .pop label { display: flex; align-items: center; gap: 8px; }
+  textarea { width: 100%; height: 260px; resize: vertical; white-space: pre; }
+  .actions { position: sticky; bottom: -16px; background: #fff5f8; padding: 10px 0; display: flex; gap: 6px; }
+  .actions button { flex: 1; cursor: pointer; }
+  #save { background: #d93f7c; border-color: #d93f7c; color: #fff; font-weight: bold; }
+  #msg { min-height: 1.4em; margin: 0; }
+  small { display: block; margin: 4px 0; color: #8a5a6b; }
+
+  /* 결과만 보기 (방송용, 투명 배경) */
+  body.full #panel { display: none; }
+  body.full #stage { background: transparent; }
 </style>
 </head>
-<body>
-<div id="viewport"><div id="track"></div></div>
+<body class="full">
+<div id="stage" title="더블클릭: 결과만 보기 / 세팅 보기"><div id="viewport"><div id="track"></div></div></div>
+
+<div id="panel">
+  <h2>세팅</h2>
+  <div id="fields"></div>
+  <h2>목록</h2>
+  <small>한 줄에 하나씩, "기호 개수-제목" 형식 (예: ♥ 55-간바떼)</small>
+  <textarea id="list" spellcheck="false"></textarea>
+  <div class="actions">
+    <button id="save">저장</button>
+    <button id="reset">기본값</button>
+    <button id="full">결과 보기</button>
+    <button id="copy">OBS 주소 복사</button>
+  </div>
+  <p id="msg" role="status"></p>
+</div>
 
 <script>
-// ===== 설정 =====
-const SPEED = 45; // 스크롤 속도 (px/초). 숫자가 클수록 빠름
+const KEY = 'reaction_setting';
 
-// ===== 목록: 한 줄에 하나씩. 형식 "기호 번호-제목" =====
-const SONGS = `
-🎲 115-랜덤시그
+const DEFAULT_LIST = `🎲 115-랜덤시그
 ♥ 55-간바떼
 ♥ 95-앙탈
 ♥ 97-호시탐탐
@@ -98,58 +130,230 @@ const SONGS = `
 ♥ 357-바우치
 ♥ 360-부티바운스
 ♥ 369-계엄령
-♥ 400-호미들
-`.trim().split('\n').map(s => s.trim()).filter(Boolean);
+♥ 400-호미들`;
 
-const track = document.getElementById('track');
-const viewport = document.getElementById('viewport');
+// [키, 이름, 종류, 기본값, 최소, 최대, 간격, 단위, 드롭다운 값]
+const FIELDS = [
+  ['bg', '바탕색', 'color', '#bbbbbb'],
+  ['bg-alpha', '바탕 투명도', 'num', 0, 0, 100, 5, '%', [0,10,25,50,75,90,100]],
+  ['font', '글자체', 'font', 'Jua'],
+  ['size', '글자크기', 'num', 40, 10, 120, 1, 'px', [24,30,36,40,48,56,64,72]],
+  ['color', '글자색', 'color', '#ffffff'],
+  ['bold', '글자두께', 'num', 0, 0, 6, .5, 'px', [0,.5,1,1.5,2,3,4]],
+  ['stroke-color', '테두리색', 'color', '#000000'],
+  ['stroke-width', '테두리 두께', 'num', 4, 0, 20, .5, 'px', [0,2,3,4,5,6,8,10]],
+  ['line-gap', '줄간격', 'num', 13, 0, 80, 1, 'px', [0,5,9,13,18,24,32]],
+  ['spacing', '자간', 'num', .05, -.2, .5, .01, 'em', [-.05,-.03,0,.03,.05,.1]],
+  ['title-scale', '글자 가로폭', 'num', 1.1, .5, 2, .05, '', [.8,.9,1,1.1,1.2,1.3]],
+  ['emoji', '이모지색', 'color', '#ff6699'],
+  ['icon-w', '하트 칸 너비', 'num', 1.5, .5, 4, .1, 'em', [1,1.2,1.5,1.8,2]],
+  ['num-w', '개수 칸 너비', 'num', 2.2, .5, 6, .1, 'em', [1.8,2,2.2,2.5,3]],
+  ['speed', '속도', 'num', 30, 0, 300, 1, '', [0,20,30,45,60,90,120]],
+];
+const FONTS = ['Jua','Do Hyeon','Gamja Flower','Gaegu','Hi Melody','Cute Font','Poor Story','Single Day','Dongle','Gowun Dodum','Gowun Batang','Black Han Sans','Bagel Fat One','Gasoek One','Gugi','Kirang Haerang','Yeon Sung','Stylish','Dokdo','East Sea Dokdo','Black And White Picture','Song Myung','Diphylleia','Grandiflora One','Moirai One','Orbit','Hahmlet','Sunflower:wght@500','Gothic A1','IBM Plex Sans KR','Nanum Gothic','Nanum Myeongjo','Nanum Pen Script','Nanum Brush Script','Noto Sans KR','Noto Serif KR','Malgun Gothic'];
+let localFonts = [];
+const KO = {'Jua':'주아','Do Hyeon':'도현','Gamja Flower':'감자꽃','Gaegu':'개구','Hi Melody':'하이멜로디','Cute Font':'큐트','Poor Story':'푸어스토리','Single Day':'싱글데이','Dongle':'동글','Gowun Dodum':'고운돋움','Gowun Batang':'고운바탕','Black Han Sans':'검은고딕','Bagel Fat One':'베이글','Gasoek One':'가석','Gugi':'구기','Kirang Haerang':'기랑해랑','Yeon Sung':'연성','Stylish':'스타일리시','Dokdo':'독도','East Sea Dokdo':'동해독도','Black And White Picture':'흑백사진','Song Myung':'송명','Diphylleia':'산하엽','Grandiflora One':'그란디플로라','Moirai One':'모이라이','Orbit':'오르빗','Hahmlet':'함렛','Sunflower:wght@500':'해바라기','Gothic A1':'고딕 A1','IBM Plex Sans KR':'IBM 플렉스','Nanum Gothic':'나눔고딕','Nanum Myeongjo':'나눔명조','Nanum Pen Script':'나눔손글씨 펜','Nanum Brush Script':'나눔손글씨 붓','Noto Sans KR':'본고딕','Noto Serif KR':'본명조','Malgun Gothic':'맑은 고딕','Gulim':'굴림','Dotum':'돋움','Batang':'바탕','Gungsuh':'궁서'};
+const koName = v => KO[v] || String(v).split(':')[0];
+const fontValue = name => Object.keys(KO).find(k => KO[k] === name) || name;
+const GROUPS = { bg: '미리보기', font: '글자', 'stroke-color': '테두리', 'line-gap': '간격과 폭', emoji: '하트와 개수', speed: '움직임' };
+const COLORS = ['#ff6699','#ff3366','#d93f7c','#ffb6c1','#ff0000','#ff8a00','#ffd400','#7ed321','#00b894','#4fc3f7','#2979ff','#8e5cf7','#ffffff','#bbbbbb','#555555','#000000'];
 
-function esc(s){ return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+const defaults = () => ({ ...Object.fromEntries(FIELDS.map(f => [f[0], f[3]])), list: DEFAULT_LIST, full: true });
+let cfg = defaults();
+try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+// 주소(#s=...)에 담긴 설정이 저장값보다 우선
+if (location.hash.startsWith('#s=')) {
+  try {
+    const bytes = Uint8Array.from(atob(location.hash.slice(3)), c => c.charCodeAt(0));
+    Object.assign(cfg, JSON.parse(new TextDecoder().decode(bytes)));
+  } catch (e) {}
+}
+cfg.full = true; // 열 때는 항상 결과화면
+
+function settingsUrl() {
+  const { full, ...data } = cfg;
+  const bytes = new TextEncoder().encode(JSON.stringify(data));
+  return location.href.split('#')[0] + '#s=' + btoa(String.fromCharCode(...bytes));
+}
+
+const $ = id => document.getElementById(id);
+const track = $('track'), viewport = $('viewport');
+let groupH = 0, y = 0, timer;
+
+function el(tag, props = {}, ...kids) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids);
+  return e;
+}
+
+// 선택한 색에 맞춰 주사위 이모지 색조를 바꿈
+function emojiFilter(hex) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, l = (max + min) / 2;
+  const s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+  let h = !d ? 0 : max === r ? (g - b) / d : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h = (h * 60 + 360) % 360;
+  const bright = Math.min(1.5, Math.max(.3, l / .7)) * 1.05;
+  return `sepia(1) saturate(${(s * 5).toFixed(2)}) hue-rotate(${Math.round(h - 35)}deg) brightness(${bright.toFixed(2)})`;
+}
+
+function loadFont(name) {
+  if (name.startsWith('Malgun')) return;
+  const id = 'f-' + name.replace(/\W/g, '_');
+  if ($(id)) return;
+  document.head.append(el('link', { id, rel: 'stylesheet', onload: rebuild,
+    href: 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(name).replace(/%20/g, '+').replace(/%3A/g, ':').replace(/%40/g, '@') + '&display=swap' }));
+}
+
+function apply() {
+  const st = document.documentElement.style;
+  for (const [k, , type, , , , , unit] of FIELDS) {
+    if (k === 'speed') continue;
+    if (type === 'font') {
+      loadFont(cfg.font);
+      st.setProperty('--font', `'${cfg.font.split(':')[0]}', 'Malgun Gothic', sans-serif`);
+    } else st.setProperty('--' + k, cfg[k] + (unit || ''));
+  }
+  st.setProperty('--emoji-filter', emojiFilter(cfg.emoji));
+  document.body.classList.toggle('full', cfg.full);
+  clearTimeout(timer);
+  timer = setTimeout(() => { rebuild(); document.fonts.ready.then(rebuild); }, 120);
+}
 
 function makeItem(line) {
   const m = line.match(/^(\S+)\s+(\d+)-(.*)$/);
-  const div = document.createElement('div');
-  div.className = 'item';
-  if (m) {
-    const sym = m[1] === '🎲' ? `<span class="dice-emoji">🎲</span>` : `<span class="heart">${esc(m[1])}</span>`;
-    div.innerHTML = `<span class="icon">${sym}</span><span class="num">${m[2]}</span><span class="title">${esc(m[3])}</span>`;
-  } else {
-    div.innerHTML = `<span class="title">${esc(line)}</span>`;
-  }
-  return div;
+  const span = (cls, text) => {
+    const e = el('span', { className: cls, textContent: text });
+    if (cls !== 'dice-emoji') e.dataset.t = text;
+    return e;
+  };
+  if (!m) return el('div', { className: 'item' }, span('title', line));
+  const sym = m[1] === '🎲' ? span('dice-emoji', m[1])
+    : span('heart', m[1] === '♥' ? '♥\uFE0E' : m[1]);
+  return el('div', { className: 'item' }, el('span', { className: 'icon' }, sym), span('num', m[2]), span('title', m[3]));
 }
 
-function buildGroup() {
-  const g = document.createElement('div');
-  SONGS.forEach(l => g.appendChild(makeItem(l)));
-  return g;
+function rebuild() {
+  const lines = cfg.list.split('\n').map(s => s.trim()).filter(Boolean);
+  const unit = () => el('div', {}, ...lines.map(makeItem));
+  const group = el('div', {}, unit());
+  track.replaceChildren(group);
+  const h = group.offsetHeight;
+  if (!h) { groupH = 0; return; }
+  for (let i = 1; i < Math.ceil(viewport.clientHeight / h); i++) group.append(unit());
+  groupH = group.offsetHeight;
+  track.append(group.cloneNode(true));
 }
 
-function start() {
-  track.innerHTML = '';
-  const unit = buildGroup();
-  track.appendChild(unit);
-  const h = unit.offsetHeight;
-  const group = document.createElement('div');
-  const repeat = Math.max(1, Math.ceil(viewport.clientHeight / h));
-  for (let i = 0; i < repeat; i++) group.appendChild(buildGroup());
-  track.innerHTML = '';
-  track.appendChild(group);
-  track.appendChild(group.cloneNode(true));
-  const groupH = group.offsetHeight;
-
-  let y = 0, last = performance.now();
-  function tick(now) {
-    const dt = (now - last) / 1000; last = now;
-    y += SPEED * dt;
-    if (y >= groupH) y -= groupH; // 끊김 없이 처음으로
-    track.style.transform = `translateY(${-y}px)`;
-    requestAnimationFrame(tick);
-  }
+let last = performance.now();
+function tick(now) {
+  const dt = (now - last) / 1000; last = now;
+  if (groupH) y = (y + cfg.speed * dt) % groupH;
+  track.style.transform = `translateY(${-y}px)`;
   requestAnimationFrame(tick);
 }
 
-document.fonts.ready.then(start);
+function buildForm() {
+  $('fields').replaceChildren(...FIELDS.flatMap(([k, label, type, , min, max, step, , options]) => {
+    const row = el('div', { className: 'row' }, el('span', { textContent: label }));
+    const set = v => { cfg[k] = v; apply(); $('msg').textContent = '저장 전 미리보기 상태예요.'; };
+    const select = (list) => el('select', { ariaLabel: label + ' 선택' },
+      el('option', { value: '', textContent: '골라보기' }),
+      ...list.map(v => el('option', { value: v, textContent: koName(v) })));
+
+    if (type === 'color') {
+      const hex = el('input', { value: cfg[k], maxLength: 7, ariaLabel: label + ' 코드' });
+      const sw = el('button', { className: 'swatch', ariaLabel: label + ' 팔레트 열기' });
+      const picker = el('input', { type: 'color', value: cfg[k] });
+      const pick = v => { hex.value = picker.value = sw.style.background = v; set(v); };
+      sw.style.background = cfg[k];
+      const chips = el('div', { className: 'chips' }, ...COLORS.map(c => {
+        const b = el('button', { title: c, onclick: () => pick(c) });
+        b.style.background = c;
+        return b;
+      }));
+      const pop = el('div', { className: 'pop' }, chips, el('label', {}, '직접 고르기', picker));
+      sw.onclick = () => pop.classList.toggle('open');
+      picker.oninput = () => pick(picker.value);
+      hex.onchange = () => /^#?[0-9a-f]{6}$/i.test(hex.value)
+        ? pick('#' + hex.value.replace('#', '').toLowerCase()) : (hex.value = cfg[k]);
+      row.append(sw, hex, pop);
+    } else {
+      const isNum = type === 'num';
+      const input = el('input', { value: isNum ? cfg[k] : koName(cfg[k]), type: isNum ? 'number' : 'text', ariaLabel: label });
+      if (isNum) Object.assign(input, { min, max, step });
+      const sel = select(isNum ? options : [...FONTS, ...localFonts]);
+      input.onchange = () => {
+        if (isNum) {
+          const n = parseFloat(input.value);
+          input.value = Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : cfg[k];
+          set(+input.value);
+        } else {
+          input.value = input.value.replace(/['\x22\\<>]/g, '').trim() || cfg[k];
+          const v = fontValue(input.value);
+          input.value = koName(v);
+          set(v);
+        }
+        sel.value = String(cfg[k]);
+        if (sel.selectedIndex < 0) sel.value = '';
+      };
+      sel.value = String(cfg[k]);
+      if (sel.selectedIndex < 0) sel.value = '';
+      sel.onchange = () => { if (!sel.value) return; input.value = isNum ? sel.value : koName(sel.value); input.onchange(); };
+      row.append(input, sel);
+      if (type === 'font') {
+        const btn = el('button', { textContent: localFonts.length ? `PC 글꼴 ${localFonts.length}개 추가됨` : '내 PC 글꼴 불러오기' });
+        btn.style.gridColumn = '2 / -1';
+        btn.onclick = async () => {
+          try {
+            const fonts = await queryLocalFonts();
+            localFonts = [...new Set(fonts.map(f => f.family))].sort((a, b) => a.localeCompare(b, 'ko'));
+            if (!localFonts.length) throw new Error();
+            buildForm();
+            $('msg').textContent = '글자체 드롭다운 아래쪽에 PC 글꼴을 추가했어요.';
+          } catch (e) {
+            $('msg').textContent = '글꼴을 불러오지 못했어요. 엣지나 크롬에서 글꼴 권한을 허용해 주세요.';
+          }
+        };
+        row.append(btn);
+      }
+    }
+    return GROUPS[k] ? [el('h3', { textContent: GROUPS[k] }), row] : [row];
+  }));
+  $('list').value = cfg.list;
+}
+
+function save(message) {
+  try { localStorage.setItem(KEY, JSON.stringify(cfg)); $('msg').textContent = message; }
+  catch (e) { $('msg').textContent = '저장하지 못했어요. 파일을 내려받아 브라우저에서 열어 주세요.'; }
+}
+
+$('list').oninput = e => { cfg.list = e.target.value; apply(); $('msg').textContent = '저장 전 미리보기 상태예요.'; };
+$('save').onclick = () => save('저장했어요.');
+$('reset').onclick = () => {
+  cfg = { ...defaults(), list: cfg.list, full: false }; buildForm(); apply();
+  $('msg').textContent = '세팅만 기본값으로 돌렸어요. 저장을 눌러야 유지돼요.';
+};
+function toggleFull() { cfg.full = !cfg.full; apply(); }
+$('copy').onclick = async () => {
+  const url = settingsUrl();
+  try {
+    await navigator.clipboard.writeText(url);
+    $('msg').textContent = 'OBS용 주소를 복사했어요.';
+  } catch (e) {
+    const box = el('input', { value: url, readOnly: true });
+    box.style.width = '100%';
+    $('msg').replaceChildren('아래 주소를 복사해 주세요.', box);
+    box.select();
+  }
+};
+$('full').onclick = toggleFull;
+$('stage').ondblclick = toggleFull;
+addEventListener('resize', rebuild);
+
+buildForm();
+apply();
+requestAnimationFrame(tick);
 </script>
 </body>
 </html>
